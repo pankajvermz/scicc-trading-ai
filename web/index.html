@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><link rel="manifest" href="manifest.webmanifest"><title>SCICC Trading AI</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b1220;color:#e6edf7;display:flex;flex-direction:column;height:100vh}
+header{padding:10px 14px;background:#111a2e;display:flex;justify-content:space-between;align-items:center}
+#log{flex:1;overflow:auto;padding:12px}.m{margin:8px 0;padding:10px;border-radius:10px;white-space:pre-wrap;max-width:92%}
+.u{background:#1f3b73;margin-left:auto}.a{background:#18233d}form{display:flex;gap:6px;padding:8px;background:#111a2e}
+input,button{font-size:16px;padding:10px;border-radius:8px;border:0}input{flex:1;background:#0b1220;color:#e6edf7;border:1px solid #2b3a5c}
+button{background:#2f6bff;color:#fff}.chips{padding:0 12px;display:flex;gap:6px;flex-wrap:wrap}.chips span{background:#18233d;padding:6px 10px;border-radius:14px;font-size:13px;cursor:pointer}
+#cfg{display:none;padding:10px;background:#111a2e}#cfg input{width:90%;margin:4px 0}small{opacity:.7;padding:6px 12px}</style></head><body>
+<header><b>SCICC Trading AI</b><button onclick="cfg.style.display=cfg.style.display=='block'?'none':'block'">Settings</button></header>
+<div id="cfg"><input id="url" placeholder="Server URL e.g. https://your-server:8000"><input id="key" placeholder="API key (if set)" type="password"><button onclick="save()">Save</button></div>
+<div id="log"></div>
+<div class="chips" id="chips"></div>
+<small>Research only. Not financial advice. No trades are executed.</small>
+<form id="f"><input id="q" placeholder="Ask: Analyse BTCUSDT" autocomplete="off"><button>Send</button></form>
+<script>
+const $=id=>document.getElementById(id);
+const base=()=>(localStorage.url||(location.protocol.startsWith('http')?location.origin:'')).replace(/\/$/,'');
+$('url').value=localStorage.url||'';$('key').value=localStorage.key||'';
+function save(){localStorage.url=$('url').value.trim();localStorage.key=$('key').value.trim();$('cfg').style.display='none'}
+function add(t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('log').appendChild(d);$('log').scrollTop=1e9}
+['Analyse BTCUSDT','What about 4h?','Compare with ETH','Show the risk','Which coins are bullish?','Analyse RELIANCE','Find unusual market activity','Backtest EMA cross on BTC'].forEach(s=>{const e=document.createElement('span');e.textContent=s;e.onclick=()=>{$('q').value=s;$('f').requestSubmit()};$('chips').appendChild(e)});
+const sid=localStorage.sid||(localStorage.sid=Math.random().toString(36).slice(2));
+$('f').onsubmit=async e=>{e.preventDefault();const m=$('q').value.trim();if(!m)return;$('q').value='';add(m,'u');
+ if(!base()){add('Set your server URL in Settings first.','a');return}
+ try{const r=await fetch(base()+'/chat',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':localStorage.key||''},body:JSON.stringify({message:m,session:sid})});
+  if(!r.ok){add('Server error '+r.status,'a');return}const j=await r.json();add(j.answer||JSON.stringify(j),'a')}catch(x){add('Cannot reach server: '+x.message,'a')}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
